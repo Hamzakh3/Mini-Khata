@@ -2,15 +2,93 @@
 
 ## Files
 (What does each file do?)
--
+- `index.html`: the page. Three forms (add customer, add udhaar, receive payment), the
+  customer list, the history list, a message area, and the note "Data is stored only in
+  this browser". Loads `logic.js` then `ui.js` with normal script tags (no `type="module"`).
+  Simple design for users above 30: big text (18px+), big buttons, clear labels, one column.
+- `logic.js`: the rules R1 to R6 only. No page, no `localStorage`. Exposes `createKhata`
+  and a small `formatRupees` helper that `ui.js` also uses (one place, no copies).
+- `ui.js`: reads the forms, calls `logic.js`, shows messages and lists, and saves/loads
+  data with `localStorage` (R7).
+- `tests.js`: the given tests T1 to T8 (not changed) plus my tests T9 and up at the bottom.
+- `tests.html`, `test-tool.js`: given, not changed.
 
 ## Data
 (What do we save, and what does it look like?)
--
+- One `localStorage` key: `"miniKhata"`. The value is the JSON from `getData()`:
+  ```
+  {
+    "version": 1,
+    "customers": [
+      {
+        "name": "Ahmed",
+        "phone": "0300-1",
+        "limit": 5000,
+        "entries": [
+          { "type": "udhaar",  "amount": 1500, "date": "2026-12-01", "note": "" },
+          { "type": "payment", "amount": 500,  "date": "2026-12-02", "note": "cash" }
+        ]
+      }
+    ]
+  }
+  ```
+- The balance is NOT saved. It is always worked out from the entries (R3), so it can never
+  be out of step.
+- Data is "broken" if it is not valid JSON or does not match this shape (no `customers`
+  list, wrong types, bad phone, amount not a whole number above 0, unknown entry type).
 
 ## Functions
 (Which function follows which rule?)
--
+- `createKhata(savedData)`: starts empty, or from `savedData`. Checks the shape first; if it
+  is broken it throws `Error("Saved data is broken")` (R7). Keeps its own copy of the data.
+- `addCustomer({ name, phone, limit })`: R1, R6. Name trimmed and not empty; phone matches
+  `03XX-digits` (`/^03\d{2}-\d+$/`); phone not already used; limit checked by `checkRupees`.
+- `addUdhaar(phone, amount, date, note)`: R2, R4, R6. Customer must exist; amount by
+  `checkRupees`; date by `checkDate`; balance + amount must be ≤ limit.
+- `addPayment(phone, amount, date, note)`: R2, R5, R6. Same checks; amount must be ≤ balance.
+- `getBalance(phone)`: R3. Sum of udhaar minus sum of payments; `0` for an unknown phone.
+- `getCustomers()`: list of `{ name, phone, limit, balance }` for the page.
+- `getHistory(phone)`: the customer's entries, oldest first, for the page.
+- `getData()`: R7. A copy of the data to save (so the page cannot change it by accident).
+- Shared helpers inside `logic.js` (used by all "add" functions, written once):
+  - `checkRupees(value, label)`: R1, R2. Refuses non-numbers/text, decimals ("Whole rupees
+    only"), 0 and negatives.
+  - `checkDate(date)`: R2. Must be `YYYY-MM-DD`, a real date, not after today (local time).
+  - `findCustomer(phone)`, `fail(code, error)` → `{ ok: false, code, error }`.
+  - `formatRupees(n)` → `"Rs 1,500"`.
+- Every "add" function checks everything first and changes data only at the very end, so a
+  refusal changes nothing (R6).
+- Refusal codes and messages (R6):
+  | code | message |
+  |---|---|
+  | `NAME_REQUIRED` | Please enter the customer's name |
+  | `PHONE_FORMAT` | Phone must look like 0300-1234567 |
+  | `PHONE_TAKEN` | This phone number is already used by another customer |
+  | `NOT_A_NUMBER` | Limit / Amount must be a number |
+  | `NOT_WHOLE` | Whole rupees only |
+  | `NOT_POSITIVE` | Limit / Amount must be more than 0 |
+  | `DATE_INVALID` | Please enter a date like 2026-12-09 |
+  | `DATE_FUTURE` | Date cannot be in the future |
+  | `NOT_FOUND` | Customer not found |
+  | `OVER_LIMIT` | Udhaar is over the limit. Up to Rs X more is allowed |
+  | `OVER_BALANCE` | Payment is more than the balance (Rs X) |
+- In `ui.js` (R7):
+  - `loadData()`: reads `"miniKhata"`; if missing → empty khata; if broken → show a message,
+    leave the saved data untouched, and block all saving.
+  - Before each change: load again (two tabs stay correct), make the change, then `saveData()`.
+  - `saveData()`: `localStorage.setItem` inside try/catch. If it fails → "Could not save" and
+    show the last saved data again (change undone on screen).
+  - Listen to the `storage` event so the other tab's list refreshes.
+  - Buttons are disabled while saving; form cleared after success, kept after a refusal;
+    date box defaults to today with `max` = today.
 
 ## How we will test
--
+- Open `tests.html` in the browser. All tests must pass:
+  - T1 to T8 (given, not changed).
+  - My tests T9 and up, added at the bottom of `tests.js`, for the agreed details:
+    empty/space name, bad phone, limit/amount as text, decimal, 0, negative; missing and
+    future date; "Customer not found"; `getBalance` of an unknown phone is 0; payment when
+    balance is 0; refusal returns a `code`; `createKhata(k.getData())` gives the same
+    balances; broken saved data throws.
+- Manual checks on `index.html` for the page (R6, R7): messages shown, refresh keeps data,
+  two tabs, broken data in `localStorage` (edit it in DevTools), full storage / save failure.

@@ -25,6 +25,6 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
+- Use best coding practices, not duplication of code, maintain code consitancy.
+- For UI/UX keep app design simple for the users who probality age above 30.
 -
