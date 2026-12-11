@@ -1,4 +1,4 @@
-// logic.js: the rules of Mini Khata (R1 to R6).
+// logic.js: the rules of Mini Khata (R1 to R6, R8).
 // This file must not touch the page or localStorage.
 
 // ---------- Shared helpers (written once, used by every "add" function) ----------
@@ -64,7 +64,8 @@ function checkDate(date) {
 }
 
 const PHONE_PATTERN = /^03\d{2}-\d+$/;
-const ENTRY_TYPES = ["udhaar", "payment"];
+// Entries that change the balance. A "limit" entry (R8) only records a limit change.
+const MONEY_TYPES = ["udhaar", "payment"];
 
 // A deep copy, so outside code cannot change the khata's data by accident (R7).
 function copyOf(value) {
@@ -74,11 +75,13 @@ function copyOf(value) {
 // ---------- Checking saved data (R7) ----------
 
 function isValidEntry(entry) {
-  return entry !== null && typeof entry === "object" &&
-    ENTRY_TYPES.indexOf(entry.type) !== -1 &&
-    checkRupees(entry.amount, "Amount") === null &&
-    isRealDate(entry.date) &&
-    typeof entry.note === "string";
+  if (entry === null || typeof entry !== "object" || !isRealDate(entry.date) || typeof entry.note !== "string") {
+    return false;
+  }
+  if (entry.type === "limit") {
+    return checkRupees(entry.from, "Limit") === null && checkRupees(entry.to, "Limit") === null;
+  }
+  return MONEY_TYPES.indexOf(entry.type) !== -1 && checkRupees(entry.amount, "Amount") === null;
 }
 
 function isValidCustomer(customer) {
@@ -142,9 +145,16 @@ function createKhata(savedData) {
   }
 
   // R3: all udhaar minus all payments, worked out from the entries.
+  // Limit changes (R8) do not change the balance.
   function balanceOf(customer) {
     return customer.entries.reduce(function (sum, entry) {
-      return entry.type === "udhaar" ? sum + entry.amount : sum - entry.amount;
+      if (entry.type === "udhaar") {
+        return sum + entry.amount;
+      }
+      if (entry.type === "payment") {
+        return sum - entry.amount;
+      }
+      return sum;
     }, 0);
   }
 
@@ -154,14 +164,15 @@ function createKhata(savedData) {
     return customer ? balanceOf(customer) : 0;
   }
 
-  // Checks shared by udhaar and payment (R2, R6).
+  // Checks shared by udhaar, payment and limit change (R2, R6, R8).
+  // label is "Amount" (the default) or "Limit", for the messages.
   // Returns { customer } when all is fine, or a refusal.
-  function checkEntry(phone, amount, date) {
+  function checkEntry(phone, amount, date, label) {
     const customer = findCustomer(phone);
     if (!customer) {
       return fail("NOT_FOUND", "Customer not found");
     }
-    const problem = checkRupees(amount, "Amount") || checkDate(date);
+    const problem = checkRupees(amount, label || "Amount") || checkDate(date);
     if (problem) {
       return problem;
     }
@@ -186,6 +197,10 @@ function createKhata(savedData) {
       return checked;
     }
     const room = checked.customer.limit - balanceOf(checked.customer);
+    if (room <= 0) {
+      // R8: the limit may be at or below the balance after a limit change.
+      return fail("OVER_LIMIT", "Udhaar is over the limit. No more udhaar is allowed until a payment brings the balance below the limit");
+    }
     if (amount > room) {
       return fail("OVER_LIMIT", "Udhaar is over the limit. Up to " + formatRupees(room) + " more is allowed");
     }
@@ -203,6 +218,22 @@ function createKhata(savedData) {
       return fail("OVER_BALANCE", "Payment is more than the balance (" + formatRupees(balance) + ")");
     }
     return saveEntry(checked.customer, "payment", amount, date, note);
+  }
+
+  // R8, R6: change the limit. The balance does not change; a limit below the
+  // balance is allowed (it only stops new udhaar, R4). The change goes in the history.
+  function editLimit(phone, newLimit, date) {
+    const checked = checkEntry(phone, newLimit, date, "Limit");
+    if (!checked.customer) {
+      return checked;
+    }
+    const customer = checked.customer;
+    if (newLimit === customer.limit) {
+      return fail("SAME_LIMIT", "The new limit is the same as the current limit");
+    }
+    customer.entries.push({ type: "limit", from: customer.limit, to: newLimit, date: date, note: "" });
+    customer.limit = newLimit;
+    return { ok: true };
   }
 
   // For the customer list on the page: name, phone, limit and balance (R3).
@@ -227,6 +258,7 @@ function createKhata(savedData) {
     addCustomer: addCustomer,
     addUdhaar: addUdhaar,
     addPayment: addPayment,
+    editLimit: editLimit,
     getBalance: getBalance,
     getCustomers: getCustomers,
     getHistory: getHistory,

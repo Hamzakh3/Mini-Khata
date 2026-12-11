@@ -229,3 +229,60 @@ test("T38 (R3) getHistory gives entries oldest first; unknown phone gives an emp
   h.pop(); equal(k.getHistory("0300-1").length, 2, "Copy, not the real list");
   equal(k.getHistory("0300-9").length, 0, "Unknown phone");
 });
+
+// Task 10 (R8): changing the udhaar limit
+test("T39 (R8) The limit can be raised and lowered", () => {
+  const k = shop();
+  accepted(k.editLimit("0300-1", 8000, "2026-12-05"), "Raise to 8,000"); equal(k.getCustomers()[0].limit, 8000, "Limit after raise");
+  accepted(k.editLimit("0300-1", 2000, "2026-12-06"), "Lower to 2,000"); equal(k.getCustomers()[0].limit, 2000, "Limit after lower");
+});
+test("T40 (R8, R6) A bad new limit is refused and the limit stays the same", () => {
+  const k = shop();
+  refusedWithCode(k.editLimit("0300-1", 0, "2026-12-05"), "NOT_POSITIVE", "Limit 0");
+  refusedWithCode(k.editLimit("0300-1", -5, "2026-12-05"), "NOT_POSITIVE", "Limit -5");
+  refusedWithCode(k.editLimit("0300-1", 100.5, "2026-12-05"), "NOT_WHOLE", "Limit 100.5");
+  refusedWithCode(k.editLimit("0300-1", "1500", "2026-12-05"), "NOT_A_NUMBER", "Limit \"1500\"");
+  const r = k.editLimit("0300-1", undefined, "2026-12-05");
+  refusedWithCode(r, "NOT_A_NUMBER", "No limit"); equal(r.error, "Limit must be a number", "Message");
+  refusedWithCode(k.editLimit("0300-1", 6000, localDate(1)), "DATE_FUTURE", "Future date");
+  equal(k.getCustomers()[0].limit, 5000, "Limit"); equal(k.getHistory("0300-1").length, 0, "History");
+});
+test("T41 (R8) The same limit again is refused with SAME_LIMIT", () => {
+  const r = shop().editLimit("0300-1", 5000, "2026-12-05");
+  refusedWithCode(r, "SAME_LIMIT", "Same limit"); equal(r.error, "The new limit is the same as the current limit", "Message");
+});
+test("T42 (R8, R6) Changing the limit of a phone that does not exist gives 'Customer not found'", () => {
+  const r = shop().editLimit("0300-9", 6000, "2026-12-05");
+  refusedWithCode(r, "NOT_FOUND", "Unknown phone"); equal(r.error, "Customer not found", "Message");
+});
+test("T43 (R3, R8) A limit change does not change the balance", () => {
+  const k = shop(); k.addUdhaar("0300-1", 1500, "2026-12-01");
+  k.editLimit("0300-1", 8000, "2026-12-02"); equal(k.getBalance("0300-1"), 1500, "After raise");
+  k.editLimit("0300-1", 3000, "2026-12-03"); equal(k.getBalance("0300-1"), 1500, "After lower");
+  equal(k.getCustomers()[0].balance, 1500, "Customer list balance");
+});
+test("T44 (R4, R5, R8) A limit below the balance stops new udhaar but payments still work", () => {
+  const k = shop(); k.addUdhaar("0300-1", 4000, "2026-12-01");
+  accepted(k.editLimit("0300-1", 3000, "2026-12-02"), "Lower below balance");
+  const r = k.addUdhaar("0300-1", 1, "2026-12-03");
+  refusedWithCode(r, "OVER_LIMIT", "Udhaar above lowered limit");
+  equal(r.error, "Udhaar is over the limit. No more udhaar is allowed until a payment brings the balance below the limit", "Message");
+  accepted(k.addPayment("0300-1", 1500, "2026-12-03"), "Payment"); equal(k.getBalance("0300-1"), 2500, "Balance");
+  accepted(k.addUdhaar("0300-1", 500, "2026-12-04"), "Udhaar up to the new limit"); equal(k.getBalance("0300-1"), 3000, "Balance at limit");
+});
+test("T45 (R8) The history shows each limit change with from, to and date", () => {
+  const k = shop(); k.addUdhaar("0300-1", 1000, "2026-12-01"); k.editLimit("0300-1", 8000, "2026-12-02");
+  const h = k.getHistory("0300-1");
+  equal(h.length, 2, "Entries"); equal(h[1].type, "limit", "Type");
+  equal(h[1].from, 5000, "From"); equal(h[1].to, 8000, "To"); equal(h[1].date, "2026-12-02", "Date"); equal(h[1].note, "", "Note");
+});
+test("T46 (R7, R8) Limits and limit changes are saved and loaded; a broken limit entry is refused", () => {
+  const k = shop(); k.addUdhaar("0300-1", 1000, "2026-12-01"); k.editLimit("0300-1", 8000, "2026-12-02");
+  const k2 = createKhata(k.getData());
+  equal(k2.getCustomers()[0].limit, 8000, "Loaded limit"); equal(k2.getBalance("0300-1"), 1000, "Loaded balance");
+  equal(JSON.stringify(k2.getHistory("0300-1")), JSON.stringify(k.getHistory("0300-1")), "Loaded history");
+  let d = k.getData(); d.customers[0].entries[1].from = 0; throwsBroken(() => createKhata(d), "from 0");
+  d = k.getData(); d.customers[0].entries[1].to = "8000"; throwsBroken(() => createKhata(d), "to as text");
+  d = k.getData(); delete d.customers[0].entries[1].to; throwsBroken(() => createKhata(d), "No to");
+  d = k.getData(); d.customers[0].entries[1].date = "2026-13-01"; throwsBroken(() => createKhata(d), "Bad date");
+});

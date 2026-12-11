@@ -11,6 +11,7 @@ and refuses entries that break the shop's rules.
 - Receive a payment from a customer (amount, date, optional note).
 - Show every customer with their balance. The phone is shown next to each name.
 - Show each customer's history: a list of their udhaar and payments with dates and notes.
+- Change a customer's udhaar limit (R8). Each change is shown in their history.
 - All page text (buttons, labels, messages) is in English only.
 
 ## Rules
@@ -40,6 +41,15 @@ and refuses entries that break the shop's rules.
   - If saving fails, the page shows "Could not save" and the change is undone on screen.
   - If the saved data is broken, the page shows a message, keeps the old data untouched,
     and blocks saving so nothing is lost.
+- R8: The shop owner can change a customer's udhaar limit.
+  - The new limit follows the same rules as in R1: whole rupees, more than 0, a number.
+  - A new limit that is the same as the current limit is refused (nothing would change).
+  - A new limit lower than the current balance is allowed. The balance does not change, but
+    no new udhaar is allowed until payments bring the balance below the limit (R4).
+    Payments still work as usual (R5).
+  - Each change is recorded with the date (today) and shown in the history, e.g.
+    "Limit changed from Rs 5,000 to Rs 8,000". It does not change the balance (R3).
+  - Changing the limit of a phone that does not exist → "Customer not found" (R6).
 
 ## Page behaviour
 - The date box is set to today by default and cannot pick a future date.
@@ -49,8 +59,9 @@ and refuses entries that break the shop's rules.
 - On a laptop or bigger screen the page has three columns side by side, so every section is
   visible without scrolling the page:
   1. Add customer, with the customer list under it.
-  2. Choose a customer (with their balance and limit), Add udhaar and Receive payment.
-  3. The chosen customer's history.
+  2. Choose a customer (with their balance and limit), Change limit, Add udhaar and
+     Receive payment.
+  3. The chosen customer's history (udhaar, payments and limit changes).
   Long lists scroll inside their own box. On a phone the columns are shown one under another.
 - Each form shows its own message (refusal, success or "Could not save") just under its
   button. A message about the whole page (saved data is broken) is shown at the top.
@@ -67,10 +78,15 @@ and refuses entries that break the shop's rules.
 - Saved data is broken → message, old data kept, saving blocked (R7).
 - Saving fails → "Could not save", change undone on screen (R6, R7).
 - Two tabs open → data read again before each change (R7).
+- New limit that is 0, negative, a decimal, text or empty → refused (R8).
+- New limit the same as the current limit → refused (R8).
+- New limit below the current balance → accepted; new udhaar refused until the balance is
+  below the limit; payments still accepted (R4, R5, R8).
+- Change limit for a phone that does not exist → "Customer not found" (R8).
 
 ## Not included
 - Login, online payment, SMS.
-- Editing or deleting customers, udhaar or payments.
+- Editing or deleting customers, udhaar or payments, except changing the udhaar limit (R8).
   (A mistake is fixed by a payment with a note like "correction".)
 - Backup or export of the data.
 - Urdu or any other language (English only).
@@ -84,3 +100,6 @@ and refuses entries that break the shop's rules.
 - Version 2 (2026-12-10): removed the English/Urdu language switch. The page is English only.
 - Version 3 (2026-12-11): page layout changed from one column to three columns side by side
   (no page scrolling on a laptop); each form has its own message area.
+- Version 4 (2026-12-11): client added R8, change a customer's udhaar limit. Agreed: same
+  checks as R1; same limit refused; a limit below the balance is allowed (blocks new udhaar
+  only); each change is shown in the history with its date; the form is in the middle column.
