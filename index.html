@@ -1,8 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Khata</title>
+  <style>
+    body {
+      font: 20px/1.5 Arial, sans-serif;
+      color: #1a1a1a;
+      background: #f6f6f2;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 { font-size: 32px; margin: 8px 0 16px; }
+    h2 { font-size: 24px; margin: 0 0 12px; }
+    section {
+      background: #fff;
+      border: 1px solid #d0d0c8;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: bold; margin-top: 12px; }
+    .hint { display: block; font-weight: normal; font-size: 17px; color: #555; }
+    input, select {
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-top: 4px;
+      border: 2px solid #888;
+      border-radius: 6px;
+    }
+    select { background: #fff; }
+    input:focus, select:focus { border-color: #1d5fa8; outline: 3px solid #b9d3f0; }
+    h3 { font-size: 22px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid #ddd; }
+    .summary { font-size: 22px; margin: 12px 0 0; }
+    .summary strong { white-space: nowrap; }
+    #history-table { font-size: 18px; }
+    button.payment { background: #1f7a3d; }
+    button {
+      font: inherit;
+      font-weight: bold;
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      color: #fff;
+      background: #1d5fa8;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:disabled { background: #888; cursor: default; }
+    #message { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-weight: bold; }
+    #message:empty { display: none; }
+    #message.error { background: #fbe0dc; color: #8a1c0c; border: 2px solid #d9634f; }
+    #message.success { background: #dff3e6; color: #135c2c; border: 2px solid #4fa66b; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid #ddd; }
+    td.money, th.money { text-align: right; }
+    td.money, td.nowrap { white-space: nowrap; }
+    .empty { color: #555; }
+  </style>
+</head>
 <body>
   <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <p class="empty">Data is stored only in this browser.</p>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <section>
+    <h2>Add a customer</h2>
+    <form id="customer-form" novalidate>
+      <label for="customer-name">Name</label>
+      <input id="customer-name" type="text" autocomplete="off">
+
+      <label for="customer-phone">Phone <span class="hint">Like 0300-1234567</span></label>
+      <input id="customer-phone" type="tel" autocomplete="off" placeholder="0300-1234567">
+
+      <label for="customer-limit">Udhaar limit (Rs) <span class="hint">Whole rupees, more than 0</span></label>
+      <input id="customer-limit" type="number" inputmode="numeric" min="1" step="1">
+
+      <button type="submit">Add customer</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Customers</h2>
+    <p id="no-customers" class="empty">No customers yet.</p>
+    <table id="customer-table" hidden>
+      <thead>
+        <tr><th>Name</th><th>Phone</th><th class="money">Balance</th></tr>
+      </thead>
+      <tbody id="customer-list"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Udhaar and payments</h2>
+    <label for="chosen-customer">Customer</label>
+    <select id="chosen-customer">
+      <option value="">Choose a customer</option>
+    </select>
+    <p id="choose-hint" class="empty">Choose a customer to add udhaar or a payment.</p>
+
+    <div id="customer-panel" hidden>
+      <p class="summary">Balance: <strong id="chosen-balance"></strong>
+        &nbsp;·&nbsp; Limit: <strong id="chosen-limit"></strong></p>
+
+      <h3>Add udhaar</h3>
+      <form id="udhaar-form" class="entry-form" novalidate>
+        <label for="udhaar-amount">Amount (Rs)</label>
+        <input id="udhaar-amount" name="amount" type="number" inputmode="numeric" min="1" step="1">
+        <label for="udhaar-date">Date</label>
+        <input id="udhaar-date" name="date" type="date">
+        <label for="udhaar-note">Note <span class="hint">Optional</span></label>
+        <input id="udhaar-note" name="note" type="text" autocomplete="off">
+        <button type="submit">Add udhaar</button>
+      </form>
+
+      <h3>Receive payment</h3>
+      <form id="payment-form" class="entry-form" novalidate>
+        <label for="payment-amount">Amount (Rs)</label>
+        <input id="payment-amount" name="amount" type="number" inputmode="numeric" min="1" step="1">
+        <label for="payment-date">Date</label>
+        <input id="payment-date" name="date" type="date">
+        <label for="payment-note">Note <span class="hint">Optional</span></label>
+        <input id="payment-note" name="note" type="text" autocomplete="off">
+        <button type="submit" class="payment">Receive payment</button>
+      </form>
+
+      <h3>History</h3>
+      <p id="no-history" class="empty">No udhaar or payments yet.</p>
+      <table id="history-table" hidden>
+        <thead>
+          <tr><th>Date</th><th>Type</th><th class="money">Amount</th><th>Note</th></tr>
+        </thead>
+        <tbody id="history-list"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

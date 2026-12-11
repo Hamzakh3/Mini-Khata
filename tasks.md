@@ -2,29 +2,29 @@
 
 Write 5 to 8 tasks. Each one needs its rule numbers and a check.
 
-- [ ] Task 1 (R1, R6): In `logic.js`, write `createKhata()` (empty start), the shared helpers
+- [x] Task 1 (R1, R6): In `logic.js`, write `createKhata()` (empty start), the shared helpers
   (`fail`, `checkRupees`, `findCustomer`, `formatRupees`) and `addCustomer`.
   Check: in `tests.html`, T3 passes. New tests T9+ pass: empty or space-only name, bad phone
   (`"0300"`, `"1234-5"`), limit 0 / -5 / 100.5 / `"1500"` are refused with a `code` and a clear
   `error`; same name with a different phone is accepted.
-- [ ] Task 2 (R2, R3, R4, R6): In `logic.js`, write `checkDate`, `addUdhaar` and `getBalance`.
+- [x] Task 2 (R2, R3, R4, R6): In `logic.js`, write `checkDate`, `addUdhaar` and `getBalance`.
   Check: T1, T4, T5, T6, T8 pass. New tests pass: decimal, text, missing date, bad date and
   future date are refused; unknown phone → "Customer not found"; `getBalance` of an unknown
   phone is 0; balance stays the same after every refusal.
-- [ ] Task 3 (R2, R3, R5, R6): In `logic.js`, write `addPayment`.
+- [x] Task 3 (R2, R3, R5, R6): In `logic.js`, write `addPayment`.
   Check: T2 and T7 pass. New tests pass: payment when the balance is 0 is refused; payment
   exactly equal to the balance is accepted and makes it 0; same amount/date checks as udhaar.
-- [ ] Task 4 (R3, R7): In `logic.js`, write `getData`, `getCustomers`, `getHistory`, and
+- [x] Task 4 (R3, R7): In `logic.js`, write `getData`, `getCustomers`, `getHistory`, and
   loading from `savedData` with the broken-data check.
   Check: new tests pass: `createKhata(k.getData())` gives the same balances and history;
   changing the object from `getData()` does not change the khata; broken data
   (`{}`, `{ customers: "x" }`, an amount of -1) makes `createKhata` throw. All tests T1+ pass.
-- [ ] Task 5 (R1, R3, R6): Write `index.html` and `ui.js` for the add-customer form and the
+- [x] Task 5 (R1, R3, R6): Write `index.html` and `ui.js` for the add-customer form and the
   customer list (name, phone, balance like `Rs 1,500`) and the message area. No saving yet.
   Check: by hand in the browser: add a customer → shows in the list; a bad entry shows the
   English message and the form keeps its values; success clears the form. Big text, simple
   layout.
-- [ ] Task 6 (R2, R3, R4, R5, R6): Add the udhaar and payment forms (customer, amount, date,
+- [x] Task 6 (R2, R3, R4, R5, R6): Add the udhaar and payment forms (customer, amount, date,
   note) and the history list for a chosen customer.
   Check: by hand: date box defaults to today and cannot pick a future day; over-limit udhaar
   and over-balance payment show their messages and the balance does not change; history shows
