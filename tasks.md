@@ -39,7 +39,7 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
   Check: `tests.html` shows all tests passing; walk through every line of "Edge cases" in
   `spec.md` on `index.html`; `test-tool.js`, `tests.html` and T1 to T8 are unchanged
   (`git diff`).
-- [ ] Task 9 (spec version 3): Change `index.html` and `ui.js` to the three-column layout and
+- [x] Task 9 (spec version 3): Change `index.html` and `ui.js` to the three-column layout and
   give each form its own message area. No rule in `logic.js` changes.
   Check: by hand at a laptop size (1366x768) every section is visible without scrolling the
   page; a long customer list or history scrolls inside its own box; on a phone width the
