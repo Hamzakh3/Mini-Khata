@@ -29,13 +29,13 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
   Check: by hand: date box defaults to today and cannot pick a future day; over-limit udhaar
   and over-balance payment show their messages and the balance does not change; history shows
   every entry with date and note; button is disabled while saving.
-- [ ] Task 7 (R6, R7): In `ui.js`, add saving and loading with `localStorage`, reload before
+- [x] Task 7 (R6, R7): In `ui.js`, add saving and loading with `localStorage`, reload before
   each change, the `storage` event, "Could not save", and the broken-data block. Show "Data is
   stored only in this browser".
   Check: by hand: refresh → data still there; two tabs → no entry is lost; set `miniKhata` to
   `"abc"` in DevTools → message shown, saved value not changed, saving blocked; make
   `setItem` fail → "Could not save" and the screen goes back to the saved data.
-- [ ] Task 8 (R1 to R7): Final check.
+- [x] Task 8 (R1 to R7): Final check.
   Check: `tests.html` shows all tests passing; walk through every line of "Edge cases" in
   `spec.md` on `index.html`; `test-tool.js`, `tests.html` and T1 to T8 are unchanged
   (`git diff`).
