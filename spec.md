@@ -46,6 +46,14 @@ and refuses entries that break the shop's rules.
 - A button is disabled while its entry is being saved (no double entries).
 - After a success the form is cleared. After a refusal the form keeps its values so they can be fixed.
 - Amounts are shown like `Rs 1,500`.
+- On a laptop or bigger screen the page has three columns side by side, so every section is
+  visible without scrolling the page:
+  1. Add customer, with the customer list under it.
+  2. Choose a customer (with their balance and limit), Add udhaar and Receive payment.
+  3. The chosen customer's history.
+  Long lists scroll inside their own box. On a phone the columns are shown one under another.
+- Each form shows its own message (refusal, success or "Could not save") just under its
+  button. A message about the whole page (saved data is broken) is shown at the top.
 
 ## Edge cases
 - Empty name, or a name with only spaces → refused (R1).
@@ -74,3 +82,5 @@ and refuses entries that break the shop's rules.
   for an unknown phone; error code + message; history list; English/Urdu for all page text;
   saving safety (broken data kept, failed save undone, two tabs).
 - Version 2 (2026-12-10): removed the English/Urdu language switch. The page is English only.
+- Version 3 (2026-12-11): page layout changed from one column to three columns side by side
+  (no page scrolling on a laptop); each form has its own message area.

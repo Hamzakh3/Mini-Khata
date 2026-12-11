@@ -16,6 +16,7 @@
 - R5: A payment cannot be more than the balance.
 - R6: If something is refused, nothing changes and the page shows a clear message.
 - R7: The data is still there after refreshing the page.
+- R8: Able to edit udhaar limit 
 
 ## Not included
 - Login, online payment, SMS.

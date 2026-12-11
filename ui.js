@@ -17,11 +17,27 @@ function byId(id) {
   return document.getElementById(id);
 }
 
-// Shows the English message from logic.js (R6), or a success message.
-function showMessage(text, kind) {
-  const box = byId("message");
+// Puts a message in a message box. An empty text hides the box.
+function setMessage(box, text, kind) {
   box.textContent = text;
-  box.className = kind;
+  box.className = "message " + kind;
+}
+
+// A message about the whole page (broken saved data), shown at the top.
+function showPageMessage(text, kind) {
+  setMessage(byId("page-message"), text, kind);
+}
+
+// A form's own message (R6): a refusal, a success or "Could not save",
+// shown under that form's button. Old messages of the other forms are cleared,
+// so only the latest one is on screen.
+function showFormMessage(form, text, kind) {
+  document.querySelectorAll("form .message").forEach(function (box) {
+    setMessage(box, "", "");
+  });
+  const box = form.querySelector(".message");
+  setMessage(box, text, kind);
+  box.scrollIntoView({ block: "nearest" });
 }
 
 // A number box gives text. An empty box gives undefined, so logic.js
@@ -74,7 +90,7 @@ function setSavingBlocked(blocked, message) {
     button.disabled = blocked;
   });
   if (blocked) {
-    showMessage(message, "error");
+    showPageMessage(message, "error");
   }
 }
 
@@ -98,7 +114,7 @@ function loadData() {
   if (savingBlocked) {
     // The data was fixed (for example in another tab), so saving is safe again.
     setSavingBlocked(false);
-    showMessage("", "");
+    showPageMessage("", "");
   }
   return true;
 }
@@ -141,16 +157,16 @@ function onSubmit(formId, action) {
 // form is kept so it can be tried again (R7). Returns true when all went well.
 function finish(form, result, successText) {
   if (!result.ok) {
-    showMessage(result.error, "error");
+    showFormMessage(form, result.error, "error");
     return false;
   }
   if (!saveData()) {
     loadData();
     showAll();
-    showMessage(SAVE_FAILED_MESSAGE, "error");
+    showFormMessage(form, SAVE_FAILED_MESSAGE, "error");
     return false;
   }
-  showMessage(successText, "success");
+  showFormMessage(form, successText, "success");
   form.reset();
   setDateBoxes();
   showAll();
@@ -186,9 +202,13 @@ function showChosen() {
   const customer = chosenCustomer();
   byId("customer-panel").hidden = !customer;
   byId("choose-hint").hidden = Boolean(customer);
+  byId("history-name").textContent = customer ? customer.name + " (" + customer.phone + ")" : "";
   if (!customer) {
+    byId("no-history").textContent = "Choose a customer to see their history.";
+    fillTable("history-table", "history-list", "no-history", [], null);
     return;
   }
+  byId("no-history").textContent = "No udhaar or payments yet.";
   byId("chosen-balance").textContent = formatRupees(customer.balance);
   byId("chosen-limit").textContent = formatRupees(customer.limit);
   fillTable("history-table", "history-list", "no-history", khata.getHistory(customer.phone), function (e) {

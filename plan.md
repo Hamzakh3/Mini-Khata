@@ -3,9 +3,14 @@
 ## Files
 (What does each file do?)
 - `index.html`: the page. Three forms (add customer, add udhaar, receive payment), the
-  customer list, the history list, a message area, and the note "Data is stored only in
-  this browser". Loads `logic.js` then `ui.js` with normal script tags (no `type="module"`).
-  Simple design for users above 30: big text (18px+), big buttons, clear labels, one column.
+  customer list, the history list, one message area under each form, one page message area
+  at the top (broken saved data), and the note "Data is stored only in this browser".
+  Loads `logic.js` then `ui.js` with normal script tags (no `type="module"`).
+  Simple design for users above 30: big text (18px+), big buttons, clear labels.
+  Layout: a CSS grid of three columns on screens 1000px wide or more, filling the screen
+  height (column 1: add customer + customer list; column 2: choose customer, balance, udhaar
+  and payment forms; column 3: history). Lists scroll inside their own box. Below 1000px the
+  columns stack into one. Amount and date sit side by side to save height.
 - `logic.js`: the rules R1 to R6 only. No page, no `localStorage`. Exposes `createKhata`
   and a small `formatRupees` helper that `ui.js` also uses (one place, no copies).
 - `ui.js`: reads the forms, calls `logic.js`, shows messages and lists, and saves/loads
