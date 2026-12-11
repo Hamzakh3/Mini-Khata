@@ -52,6 +52,9 @@
 
     /* Two boxes side by side (amount + date), to save height. */
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* A box and its button on one row (Change limit), to save height. */
+    .row { display: flex; gap: 10px; }
+    .row button { width: auto; margin-top: 2px; white-space: nowrap; }
 
     /* Messages: one at the top for the whole page, one under each form. */
     .message { padding: 6px 10px; border-radius: 6px; margin-top: 8px; font-weight: bold; }
@@ -144,6 +147,15 @@
         <div id="customer-panel" hidden>
           <p class="summary">Balance: <strong id="chosen-balance"></strong>
             &nbsp;·&nbsp; Limit: <strong id="chosen-limit"></strong></p>
+
+          <form id="limit-form" novalidate>
+            <label for="new-limit">New limit (Rs) <span class="hint">whole rupees</span></label>
+            <div class="row">
+              <input id="new-limit" name="limit" type="number" inputmode="numeric" min="1" step="1">
+              <button type="submit">Change limit</button>
+            </div>
+            <p class="message" role="status" aria-live="polite"></p>
+          </form>
 
           <div class="entries">
           <form id="udhaar-form" class="entry" novalidate>

@@ -6,7 +6,7 @@ const BROKEN_MESSAGE = "The saved data is broken. It has been kept as it is, and
 const UNREADABLE_MESSAGE = "Could not read the saved data. Saving is turned off so nothing is lost.";
 const SAVE_FAILED_MESSAGE = "Could not save";
 
-const ENTRY_NAMES = { udhaar: "Udhaar", payment: "Payment" };
+const ENTRY_NAMES = { udhaar: "Udhaar", payment: "Payment", limit: "Limit" };
 
 let khata = createKhata();
 let savingBlocked = false;
@@ -211,9 +211,19 @@ function showChosen() {
   byId("no-history").textContent = "No udhaar or payments yet.";
   byId("chosen-balance").textContent = formatRupees(customer.balance);
   byId("chosen-limit").textContent = formatRupees(customer.limit);
-  fillTable("history-table", "history-list", "no-history", khata.getHistory(customer.phone), function (e) {
-    return [cell(e.date, "nowrap"), cell(ENTRY_NAMES[e.type]), cell(formatRupees(e.amount), "money"), cell(e.note)];
-  });
+  fillTable("history-table", "history-list", "no-history", khata.getHistory(customer.phone), historyCells);
+}
+
+// One history row. A limit change (R8) shows the new limit and what it was before.
+function historyCells(e) {
+  const isLimit = e.type === "limit";
+  return [
+    cell(e.date, "nowrap"),
+    cell(ENTRY_NAMES[e.type]),
+    cell(formatRupees(isLimit ? e.to : e.amount), "money"),
+    // A no-break space keeps "Rs" and the number on one line.
+    cell(isLimit ? "Changed from " + formatRupees(e.from).replace(" ", "\u00a0") : e.note)
+  ];
 }
 
 function showAll() {
@@ -236,9 +246,9 @@ onSubmit("customer-form", function (form) {
   }
 });
 
-// Udhaar and payment forms work the same way; only the khata function and
-// the success text differ.
-function onEntry(formId, addName, successText) {
+// A form for the chosen customer (udhaar, payment, change limit).
+// action gets the form and the chosen customer.
+function onCustomerForm(formId, action) {
   onSubmit(formId, function (form) {
     const customer = chosenCustomer();
     if (!customer) {
@@ -246,11 +256,26 @@ function onEntry(formId, addName, successText) {
       showAll();
       return;
     }
+    action(form, customer);
+  });
+}
+
+// Udhaar and payment forms work the same way; only the khata function and
+// the success text differ.
+function onEntry(formId, addName, successText) {
+  onCustomerForm(formId, function (form, customer) {
     const amount = readNumber(form.elements.amount);
     const result = khata[addName](customer.phone, amount, form.elements.date.value, form.elements.note.value);
     finish(form, result, successText(formatRupees(amount), customer.name));
   });
 }
+
+// R8: the change is dated today.
+onCustomerForm("limit-form", function (form, customer) {
+  const limit = readNumber(form.elements.limit);
+  const result = khata.editLimit(customer.phone, limit, todayLocal());
+  finish(form, result, "Limit for " + customer.name + " changed to " + formatRupees(limit));
+});
 
 onEntry("udhaar-form", "addUdhaar", function (rupees, name) {
   return "Udhaar of " + rupees + " added for " + name;
