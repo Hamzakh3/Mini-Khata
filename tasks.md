@@ -48,8 +48,8 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
 - [x] Task 10 (R8, R3, R4, R6, R7): In `logic.js`, write `editLimit`; make `balanceOf` skip
   `limit` entries; give the over-limit message for "no room left"; accept `limit` entries in
   the saved-data check.
-  Check: T1 to T8 still pass. Checked against `logic.js` with a scratch script outside the
-  project (`tests.js` is not changed): limit raised and lowered; new limit 0 /
+  Check: T1 to T8 still pass, and the R8 tests T9 to T13 in `tests.js` pass. The rest is
+  checked against `logic.js` with a scratch script outside the project: limit raised and lowered; new limit 0 /
   -5 / 100.5 / `"1500"` / empty refused with a code; same limit → `SAME_LIMIT`; unknown phone
   → "Customer not found"; balance unchanged after a limit change; limit below balance →
   udhaar refused with the "no room left" message, payment accepted; history shows a `limit`
@@ -61,7 +61,7 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
   a bad or same limit shows its message under the Change limit form and keeps the value;
   "Could not save" works for this form too; at 1366x768 the page itself still does not scroll.
 - [x] Task 12 (R1 to R8): Final check again.
-  Check: `tests.html` shows T1 to T8 passing; the R8 checks from Task 10 still pass in the
-  scratch script; walk through every line of "Edge cases" in
+  Check: `tests.html` shows T1 to T13 passing; the other R8 checks from Task 10 still pass
+  in the scratch script; walk through every line of "Edge cases" in
   `spec.md` (including the new R8 lines) on `index.html`; `test-tool.js`, `tests.html` and
   T1 to T8 are unchanged.

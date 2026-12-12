@@ -15,8 +15,8 @@
   and a small `formatRupees` helper that `ui.js` also uses (one place, no copies).
 - `ui.js`: reads the forms, calls `logic.js`, shows messages and lists, and saves/loads
   data with `localStorage` (R7).
-- `tests.js`: the given tests T1 to T8 only. Not changed by the AI (the client's decision,
-  2026-12-11).
+- `tests.js`: the given tests T1 to T8 (not changed) plus the R8 tests T9 to T13 at the
+  bottom. The AI changes this file only when the client asks.
 - `tests.html`, `test-tool.js`: given, not changed.
 
 ## Data
@@ -108,11 +108,16 @@
   "Changed from Rs X".
 
 ## How we will test
-- Open `tests.html` in the browser. All tests must pass: T1 to T8 (given, not changed).
-- `tests.js` is not changed by the AI. The agreed details (empty/space name, bad phone,
-  limit/amount as text, decimal, 0, negative; missing and future date; "Customer not found";
-  `getBalance` of an unknown phone is 0; payment when balance is 0; refusal codes;
-  save/load; broken saved data; and every R8 rule) are checked by running them against
-  `logic.js` in a scratch script outside the project, and by hand on `index.html`.
+- Open `tests.html` in the browser. All tests must pass:
+  - T1 to T8 (given, not changed).
+  - T9 to T13 (R8): raising the limit; a limit of 0, -5, 100.5 or `"1500"` refused; the
+    same limit refused; unknown phone → "Customer not found"; a limit below the balance
+    keeps the balance, refuses udhaar and accepts payments; a limit change is in the
+    history and survives save/load.
+- The other agreed details (empty/space name, bad phone, limit/amount as text, decimal, 0,
+  negative; missing and future date; `getBalance` of an unknown phone is 0; payment when
+  balance is 0; refusal codes; save/load; broken saved data; R8 empty limit, `SAME_LIMIT`
+  code and broken `limit` entries) are checked against `logic.js` in a scratch script
+  outside the project, and by hand on `index.html`.
 - Manual checks on `index.html` for the page (R6, R7): messages shown, refresh keeps data,
   two tabs, broken data in `localStorage` (edit it in DevTools), full storage / save failure.
